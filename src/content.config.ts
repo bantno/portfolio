@@ -22,6 +22,7 @@ const projects = defineCollection({
     video: z.string().url().optional(),
     cad_embed: z.string().url().optional(),
     paper_url: z.string().url().optional(),
+    repo_url: z.string().url().optional(),
     conference: z.string().optional(),
   }),
 });

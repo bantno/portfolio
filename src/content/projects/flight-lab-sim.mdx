@@ -1,0 +1,80 @@
+---
+title: "Yellow Jacket Flight Lab — Open-Source Flight Simulator for Teaching Flight Test"
+summary: "A free, open-source flight simulator for teaching flight dynamics and flight test. Students fly a real stick, throttle and pedals, change the aircraft mid-flight and analyze their own data, with no MATLAB and one setup script."
+status: "Active"
+domain: "Flight Dynamics & Education"
+tier: featured
+featured: true
+order: 5
+date_range: "2024 – Present"
+repo_url: "https://github.com/bantno/Yellow-Jacket-Flight-Lab-Sim"
+tags:
+  - flight dynamics
+  - flight test
+  - real-time simulation
+  - pilot-in-the-loop
+  - open source
+  - Python
+  - engineering education
+metrics:
+  - label: "Students Per Semester"
+    value: "~60"
+  - label: "GPLv3"
+    value: "Free & Open Source"
+  - label: "Nonlinear Aircraft Model"
+    value: "6DOF Beaver"
+---
+import Figure from '../../components/Figure.astro';
+import Video from '../../components/Video.astro';
+import Details from '../../components/Details.astro';
+import Gallery from '../../components/Gallery.astro';
+import YjflArchitecture from '../../components/YjflArchitecture.astro';
+
+<Figure src="/images/flight-lab-sim/placeholder-hero.svg" alt="Flying the Beaver in X-Plane with the simulator's gauges floated on top" caption="Flying the Beaver, with the simulator's gauges over the X-Plane view." number={1} />
+
+A free flight simulator for teaching flight dynamics and flight test. Students fly a real stick, throttle and pedals and analyze their own flight data, with no MATLAB, no admin rights and one setup script.
+
+## Fly, Change, Fly Again
+
+Pause mid-flight, change a stability derivative, and fly the new aircraft. Every change is time-stamped in the flight log.
+
+<Video loop src="/images/flight-lab-sim/derivative-edit.mp4" caption="Halving pitch damping in flight: pause, enter 0.5, update, resume." number={2} />
+
+<Video loop src="/images/flight-lab-sim/pitch-damping-compare.mp4" caption="The same doublet on both aircraft. With half the pitch damping, it overshoots harder and rings longer." number={3} />
+
+## From Flight Data to Answers
+
+Every flight is saved as a log that opens in Python or MATLAB, so an assignment can be as simple as: fly the maneuver, reduce the data, explain what happened. Along the way, students learn to
+
+- fly standard flight test inputs, like doublets and pulses,
+- identify a mode's frequency and damping from their own data,
+- connect a stability derivative to how the aircraft flies, by changing it and flying again.
+
+## Every Classic Mode
+
+The same model flies the modes a flight test course teaches.
+
+<Gallery columns={2}>
+  <Video loop src="/images/flight-lab-sim/mode-short-period.mp4" caption="Short period. A quick, well-damped pitch oscillation after an elevator doublet." number={4} />
+  <Video loop src="/images/flight-lab-sim/mode-phugoid.mp4" caption="Phugoid. A slow, lightly damped trade of airspeed for altitude, shown at 6× speed." number={5} />
+  <Video loop src="/images/flight-lab-sim/mode-dutch-roll.mp4" caption="Dutch roll. Yaw rate and sideslip oscillate together after a rudder doublet." number={6} />
+  <Video loop src="/images/flight-lab-sim/mode-roll.mp4" caption="Roll response. Roll rate and bank angle after an aileron pulse." number={7} />
+</Gallery>
+
+## How It Works
+
+<YjflArchitecture caption="The physics runs in its own process, so the interface can never delay it." number={8} />
+
+<Details summary="Under the hood" hint="model, real time, controls, logging">
+
+- **Model.** Nonlinear 6DOF DHC-2 Beaver from the FDC toolbox (M. O. Rauw, TU Delft), with quaternion equations of motion and optional Dryden turbulence.
+- **Real time.** RK4 at 200 Hz, with the physics in its own process so the interface can't delay it.
+- **Controls.** Read through SDL and matched by device name. Any joystick works once it's named in the config file.
+- **Visualization.** X-Plane draws the view and cockpit instruments, with its own flight model switched off.
+- **Derivatives.** 28 stability and control derivatives, editable as multipliers and applied together.
+- **Logging.** `.mat` files that open in Python or MATLAB, saved in segments on long flights.
+- **Setup.** One script per Windows account. No administrator rights, nothing installed system-wide.
+
+</Details>
+
+YJFL grew out of the simulator for Georgia Tech's AE 4803 *Flight Test Engineering* course, which I helped build in 2024.

@@ -1,0 +1,183 @@
+---
+interface Props {
+  caption: string;
+  number?: number;
+}
+
+const { caption, number } = Astro.props;
+---
+
+<figure class="arch">
+  <div class="arch-media">
+    <svg viewBox="0 0 900 470" role="img" aria-labelledby="arch-title">
+      <title id="arch-title">YJFL architecture: pilot inputs feed a physics process running a 6DOF Beaver model at 200 Hz, which drives X-Plane, the GUI process and the flight log</title>
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" class="arrowhead" />
+        </marker>
+      </defs>
+
+      <!-- connectors -->
+      <line x1="182" y1="235" x2="236" y2="235" class="wire" marker-end="url(#arrow)" />
+      <text x="209" y="224" class="wire-label" text-anchor="middle">SDL</text>
+
+      <polyline points="522,130 566,130 566,70 606,70" class="wire" marker-end="url(#arrow)" />
+      <text x="572" y="102" class="wire-label">UDP</text>
+      <text x="572" y="116" class="wire-label">30 Hz</text>
+
+      <line x1="522" y1="222" x2="606" y2="222" class="wire" marker-end="url(#arrow)" />
+      <text x="564" y="212" class="wire-label" text-anchor="middle">state</text>
+      <line x1="606" y1="252" x2="522" y2="252" class="wire" marker-end="url(#arrow)" />
+      <text x="564" y="272" class="wire-label" text-anchor="middle">commands</text>
+
+      <polyline points="522,340 566,340 566,400 606,400" class="wire" marker-end="url(#arrow)" />
+      <text x="572" y="372" class="wire-label">.mat</text>
+
+      <!-- pilot inputs -->
+      <rect x="10" y="160" width="172" height="150" rx="10" class="box" />
+      <text x="28" y="190" class="box-tag">PILOT INPUTS</text>
+      <text x="28" y="224" class="box-line">Stick</text>
+      <text x="28" y="252" class="box-line">Throttle</text>
+      <text x="28" y="280" class="box-line">Rudder pedals</text>
+
+      <!-- physics process -->
+      <rect x="238" y="90" width="284" height="290" rx="12" class="box box-core" />
+      <text x="258" y="122" class="box-tag">PHYSICS PROCESS</text>
+      <text x="258" y="158" class="core-title">6DOF Beaver</text>
+      <text x="258" y="184" class="box-sub">RK4 · 200 Hz · wall-clock paced</text>
+
+      <rect x="258" y="206" width="118" height="38" rx="6" class="chip" />
+      <text x="317" y="230" class="chip-text" text-anchor="middle">Aero</text>
+      <rect x="384" y="206" width="118" height="38" rx="6" class="chip" />
+      <text x="443" y="230" class="chip-text" text-anchor="middle">Engine</text>
+      <rect x="258" y="252" width="118" height="38" rx="6" class="chip" />
+      <text x="317" y="276" class="chip-text" text-anchor="middle">Atmosphere</text>
+      <rect x="384" y="252" width="118" height="38" rx="6" class="chip" />
+      <text x="443" y="276" class="chip-text" text-anchor="middle">Equations</text>
+      <rect x="258" y="298" width="244" height="38" rx="6" class="chip" />
+      <text x="380" y="322" class="chip-text" text-anchor="middle">Controls · trim · autopilots</text>
+      <text x="258" y="362" class="box-sub">Owns the devices, socket and log</text>
+
+      <!-- outputs -->
+      <rect x="608" y="10" width="282" height="120" rx="10" class="box" />
+      <text x="628" y="40" class="box-tag">X-PLANE</text>
+      <text x="628" y="74" class="box-line">Out-the-window view</text>
+      <text x="628" y="102" class="box-line">Cockpit instruments</text>
+
+      <rect x="608" y="175" width="282" height="120" rx="10" class="box" />
+      <text x="628" y="205" class="box-tag">GUI PROCESS</text>
+      <text x="628" y="239" class="box-line">Gauges · strip charts</text>
+      <text x="628" y="267" class="box-line">Derivative editor</text>
+
+      <rect x="608" y="340" width="282" height="120" rx="10" class="box" />
+      <text x="628" y="370" class="box-tag">FLIGHT LOG</text>
+      <text x="628" y="404" class="box-line">Every flight, every edit</text>
+      <text x="628" y="432" class="box-line">Python or MATLAB</text>
+    </svg>
+  </div>
+  <figcaption>
+    {number !== undefined && <span class="figure-number">Figure {number}</span>}
+    {caption}
+  </figcaption>
+</figure>
+
+<style>
+  .arch {
+    margin: var(--space-lg) 0;
+  }
+
+  .arch-media {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-bg-raised);
+    padding: var(--space-md);
+  }
+
+  svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .box {
+    fill: var(--color-bg-card);
+    stroke: var(--color-border-bright);
+    stroke-width: 1.5;
+  }
+
+  .box-core {
+    stroke: var(--color-accent-dim);
+    stroke-width: 2;
+  }
+
+  .box-tag {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    fill: var(--color-accent);
+  }
+
+  .box-line {
+    font-family: var(--font-body);
+    font-size: 18px;
+    fill: var(--color-text);
+  }
+
+  .box-sub {
+    font-family: var(--font-body);
+    font-size: 15px;
+    fill: var(--color-text-muted);
+  }
+
+  .core-title {
+    font-family: var(--font-heading);
+    font-size: 26px;
+    font-weight: 700;
+    fill: var(--color-text-bright);
+  }
+
+  .chip {
+    fill: var(--color-bg-raised);
+    stroke: var(--color-border);
+  }
+
+  .chip-text {
+    font-family: var(--font-body);
+    font-size: 15px;
+    fill: var(--color-text);
+  }
+
+  .wire {
+    fill: none;
+    stroke: var(--color-text-muted);
+    stroke-width: 1.8;
+  }
+
+  .arrowhead {
+    fill: var(--color-text-muted);
+  }
+
+  .wire-label {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    fill: var(--color-text-muted);
+  }
+
+  figcaption {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--color-text-muted);
+    margin-top: var(--space-sm);
+    line-height: 1.5;
+  }
+
+  .figure-number {
+    color: var(--color-accent);
+    font-weight: 600;
+    margin-right: var(--space-sm);
+  }
+
+  .figure-number::after {
+    content: " —";
+  }
+</style>

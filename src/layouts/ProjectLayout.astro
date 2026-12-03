@@ -12,10 +12,11 @@ interface Props {
   metrics: { label: string; value: string }[];
   tier: "flagship" | "featured" | "standard" | "brief";
   paper_url?: string;
+  repo_url?: string;
   conference?: string;
 }
 
-const { title, domain, status, date_range, tags, metrics, tier, paper_url, conference } = Astro.props;
+const { title, domain, status, date_range, tags, metrics, tier, paper_url, repo_url, conference } = Astro.props;
 
 const statusClass = {
   Active: "active",
@@ -53,11 +54,16 @@ const statusClass = {
         ))}
       </div>
 
-      {(paper_url || conference) && (
+      {(paper_url || repo_url || conference) && (
         <div class="project-links">
           {paper_url && (
             <a href={paper_url} target="_blank" rel="noopener noreferrer" class="paper-link">
               Paper ↗
+            </a>
+          )}
+          {repo_url && (
+            <a href={repo_url} target="_blank" rel="noopener noreferrer" class="paper-link">
+              Code ↗
             </a>
           )}
           {conference && <span class="conference-label">{conference}</span>}

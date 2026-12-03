@@ -32,7 +32,8 @@
       "end": "2025-05",
       "dateRange": "Spring 2024 & Spring 2025",
       "category": "teaching",
-      "description": "Primary point of contact for 60 students per semester on lab, hardware, and flight-dynamics questions. Built Simulink flight-dynamics models integrated with X-Plane 12, and stood up shared simulator procedures in the course's inaugural semester."
+      "description": "Primary point of contact for 60 students per semester on lab, hardware, and flight-dynamics questions. Helped build the course's MATLAB flight simulator integrated with X-Plane and stood up shared simulator procedures in its inaugural semester; the simulator later grew into the open-source Yellow Jacket Flight Lab.",
+      "projectLink": "/projects/flight-lab-sim"
     },
     {
       "title": "Graduate Researcher — Solar Seaplane (Dissertation)",
