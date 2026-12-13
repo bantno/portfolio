@@ -13,10 +13,11 @@ interface Props {
   tier: "flagship" | "featured" | "standard" | "brief";
   paper_url?: string;
   repo_url?: string;
+  docs_url?: string;
   conference?: string;
 }
 
-const { title, domain, status, date_range, tags, metrics, tier, paper_url, repo_url, conference } = Astro.props;
+const { title, domain, status, date_range, tags, metrics, tier, paper_url, repo_url, docs_url, conference } = Astro.props;
 
 const statusClass = {
   Active: "active",
@@ -54,7 +55,7 @@ const statusClass = {
         ))}
       </div>
 
-      {(paper_url || repo_url || conference) && (
+      {(paper_url || repo_url || docs_url || conference) && (
         <div class="project-links">
           {paper_url && (
             <a href={paper_url} target="_blank" rel="noopener noreferrer" class="paper-link">
@@ -64,6 +65,11 @@ const statusClass = {
           {repo_url && (
             <a href={repo_url} target="_blank" rel="noopener noreferrer" class="paper-link">
               Code ↗
+            </a>
+          )}
+          {docs_url && (
+            <a href={docs_url} target="_blank" rel="noopener noreferrer" class="paper-link">
+              Docs ↗
             </a>
           )}
           {conference && <span class="conference-label">{conference}</span>}
@@ -280,6 +286,77 @@ const statusClass = {
     line-height: 1.7;
   }
 
+  .project-content :global(ul),
+  .project-content :global(ol) {
+    padding-left: 1.35rem;
+    margin-bottom: var(--space-md);
+  }
+
+  .project-content :global(li) {
+    margin-bottom: 0.45rem;
+    line-height: 1.65;
+  }
+
+  .project-content :global(li > ul),
+  .project-content :global(li > ol) {
+    margin-top: 0.35rem;
+    margin-bottom: 0.35rem;
+  }
+
+  .project-content :global(code) {
+    font-family: var(--font-mono);
+    font-size: 0.84em;
+    color: var(--color-text-bright);
+    background: var(--color-bg-raised);
+    border: 1px solid var(--color-border);
+    padding: 0.1em 0.35em;
+    border-radius: 3px;
+  }
+
+  .project-content :global(pre) {
+    background: var(--color-bg-raised);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    padding: var(--space-md);
+    overflow-x: auto;
+    margin: var(--space-md) 0;
+    line-height: 1.5;
+  }
+
+  .project-content :global(pre code) {
+    background: none;
+    border: none;
+    padding: 0;
+    font-size: 0.8rem;
+  }
+
+  .project-content :global(table) {
+    width: 100%;
+    border-collapse: collapse;
+    margin: var(--space-md) 0;
+    font-size: 0.86rem;
+    table-layout: auto;
+  }
+
+  .project-content :global(th),
+  .project-content :global(td) {
+    text-align: left;
+    padding: 0.55rem 0.75rem;
+    border-bottom: 1px solid var(--color-border);
+    vertical-align: top;
+    overflow-wrap: break-word;
+  }
+
+  .project-content :global(th) {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-text-muted);
+    background: var(--color-bg-raised);
+  }
+
   .project-content :global(strong) {
     color: var(--color-text-bright);
     font-weight: 600;
@@ -335,6 +412,13 @@ const statusClass = {
     .metrics-strip {
       gap: var(--space-md);
       flex-wrap: wrap;
+    }
+    .project-content :global(table) {
+      font-size: 0.78rem;
+    }
+    .project-content :global(th),
+    .project-content :global(td) {
+      padding: 0.45rem 0.45rem;
     }
   }
 </style>

@@ -1,84 +1,264 @@
 ---
-title: "AI Grand Prix — Vision-Only Autonomous Drone Racing"
-summary: "Flight software for the Anduril-backed AI Grand Prix: a racing quadrotor flies a gate course fully autonomously with no GPS and no pose telemetry, navigating from a raw IMU and a single camera. Placed 7th of 3,000+ teams in the simulator qualifier; the same stack now flies on real hardware in the physical qualifier."
-status: "Active"
+title: "AI Grand Prix — Sulimo Autonomous Drone Racing Stack"
+summary: "Open-source 100% onboard vision + IMU racing stack for the Anduril AI Grand Prix on spec-locked 8-inch quadrotors. Placed 7th of 3,000+ teams in virtual qualifiers, 4th in the Costa Mesa physical qualifier, and 5th overall at the Arsenal-1 Championship Finals (23.92 s official two-lap race)."
+status: "Complete"
 domain: "Aerial Autonomy"
 tier: featured
 featured: true
 order: 4
-date_range: "May 2026 – Present"
-thumbnail: "/images/ai-grand-prix/AI_of_Sauron_Q1_720p.mp4"
+date_range: "May – Dec 2026"
+thumbnail: "/images/ai-grand-prix/loop_gate2_3_corner_lockon.mp4"
+repo_url: "https://github.com/AIofSauron/sulimo"
+docs_url: "https://aiofsauron.github.io/sulimo/"
 tags:
   - autonomy
   - drone racing
+  - ROS 2
   - computer vision
   - state estimation
-  - guidance & control
-  - embedded autonomy
+  - SE(3) control
+  - Betaflight SITL
 metrics:
-  - label: "Qualifier Standing"
-    value: "7th of 3,000+"
-  - label: "Sensing"
-    value: "Camera + IMU Only"
+  - label: "Season 1 Finish"
+    value: "5th of 3,000+"
+  - label: "Official 2-Lap"
+    value: "23.92 s"
+  - label: "Onboard Loop"
+    value: "33 ms · 25 W"
 ---
-import ResultProof from '../../components/ResultProof.astro';
+import Figure from '../../components/Figure.astro';
+import Gallery from '../../components/Gallery.astro';
 import Video from '../../components/Video.astro';
 import Details from '../../components/Details.astro';
+import { ArsenalTrajectoryViewer } from '../../components/react/ArsenalTrajectoryViewer';
 
-A racing drone that flies a gate course with no GPS, no external tracking and nobody on the sticks — navigating from one camera and an IMU, the same information a human pilot flies on.
+**Sulimo** is the open-source autonomous drone racing stack Team AI of Sauron built for Season 1 of the [Anduril AI Grand Prix](https://www.theaigrandprix.com/) (with the Drone Champions League, Neros Technologies, and JobsOhio). Every finalist flew identical 8-inch Neros quadrotors (`1.87 kg` AUW, forward-facing Sony IMX477 camera, 25 W NVIDIA Jetson Orin NX, stock Betaflight 4.4.3 flight controller)—zero GPS, zero motion capture, zero offboard compute, and zero hardware modifications.
 
-<ResultProof metrics={[
-  { metric: "7th of 3,000+ Teams", context: "Virtual qualifier standing — advanced to the physical round" },
-  { metric: "17.56 s", context: "Best counted time on the 17-gate simulator course" },
-  { metric: "~0.8 m RMS", context: "Position error against independent ground truth over a 253 m lap, no GPS" },
-  { metric: "15 ms / frame", context: "Gate detector on the drone's embedded compute, in flight" }
-]} />
+Across four rounds from May to December 2026, the team progressed from **3,000+ registered teams** → **7th in virtual qualifiers** → **4th in the Costa Mesa physical qualifier (15 teams)** → **5th overall at the Arsenal-1 Championship Finals** (10 finalist teams) with an official **23.92 s two-lap race** (**11.90 s/lap**) flown on **Gandalf**. The complete flight stack, lockstep simulator, and 7-tutorial documentation site are released open source as **Sulimo v1.0.0** ([`AIofSauron/sulimo`](https://github.com/AIofSauron/sulimo) · [docs](https://aiofsauron.github.io/sulimo/)).
 
-<Video src="/images/ai-grand-prix/21_second_run.mp4" caption="A full autonomous lap of the simulator course — 17 gates, no GPS, no human input." />
+<Figure
+  src="/images/ai-grand-prix/hardware_callout_16x9.png"
+  alt="Annotated Neros Technologies 8-inch autonomous racing quadrotor flown by Team AI of Sauron at Arsenal-1"
+  caption="Spec-locked Neros airframe at Arsenal-1: single rolling-shutter IMX477, 25 W Jetson Orin NX, 6S race LiPo, and stock Betaflight 4.4.3 over 460.8 kbps UART. Official Anduril Industries event photo."
+  number={1}
+/>
 
-## The Competition
+## Interactive 3D Arsenal-1 Telemetry
 
-The [AI Grand Prix](https://www.theaigrandprix.com/) is an autonomous drone racing competition conceived by Anduril founder Palmer Luckey, run with the Drone Champions League and Neros Technologies — a **$500,000** prize pool and engineering roles at Anduril. Teams qualify in simulation, then fly the same autonomy on a real drone, with the top ten advancing to the championship.
+All 11 walked Arsenal-1 gate openings (`pq1_walked_frodo_0212`) rendered in right-handed ENU with live `Gimli 0100_auto` EKF telemetry (`30.450 s` practice race, matching lockstep SITL to `1 ms`), the planned reference, the `hybrid10` inverted Gate 6 Split-S, the `hybrid8` actuator-saturation limit, and our Day 1 `lap60` baseline.
 
-## Phase One — The Simulator Qualifier
+<ArsenalTrajectoryViewer client:visible />
 
-The organisers disable GPS, attitude, position — **and the gate coordinates.** Everything the drone knows about the course, it has to see and solve for in flight.
+## The Open-Source Flight Stack (Sulimo)
 
-**Result: 7th of 3,000+ teams.** First clean full-course lap on 22 July 2026; best counted lap 17.56 s, all 17 gates, zero collisions, pure vision.
+Between the September physical qualifier and the December Finals, we rebuilt the prototype Python/C++ client into a deterministic **6-node ROS 2 Humble C++17 flight graph** (`ros2_ws/src/aigp_nodes/`, `native/`) running 100% C++ on the live control and estimation loop inside the 25 W Orin NX thermal budget and a `33.3 ms` camera frame period. No node reads YAML layers or shell environment variables at runtime (`tools/test_no_environment.py`): `tools/ros2/bundle.py` compiles all configuration layers into a single typed `bundle.json` with SHA-256-locked course maps and full provenance (`resolved_run.json`). Every real-drone launch defaults to a **props-off dry run** unless `fly:=true` is passed explicitly, and a human safety pilot retains hardware RC ARM/DISARM and MSP OVERRIDE switches throughout.
 
-<Details summary="The flight stack" hint="perception, estimation, guidance, control">
+<Figure
+  src="/images/ai-grand-prix/system_architecture_33ms.svg"
+  alt="Sulimo 33.3 ms onboard autonomy pipeline on NVIDIA Jetson Orin NX"
+  caption="Sulimo real-time pipeline: 30 Hz IMX477 perception (FP16 corner net + INT8 Amodal GSC) and 200 Hz MSP IMU telemetry feeding a 15-state OOSM ESKF and SE(3)/SO(3) geometric rate controller."
+  number={2}
+/>
 
-Every subsystem runs onboard, in the flight loop, in real time.
+- **6-node ROS 2 C++ graph (localhost Fast DDS shared memory):** `fc_link_node` (460.8 kbaud MSP serial / SITL TCP, 200+ Hz IMU & battery, clamped RATE sticks with stale-command leveling), `ml_gsc_node` / `vision_node` (Argus/GStreamer or Gazebo transport), `estimator_node` (15-state OOSM ESKF + map fusion), `guidance_node` (SE(3)/SO(3) rate tracker), `sequencer_node` (`PREFLIGHT → WAIT_ARM → TAKEOFF → HOVER → COURSE → LAND`, pad camera-tilt verification, geofence/attitude watchdogs), and `logger_node` (lossless binary `flight.aigplog`).
+- **Walked monocular Gate SLAM (`tools/slam/gate_slam.py`).** Without a laser survey of the 44 × 22 m Arsenal-1 track, we mapped all 11 openings (including stacked Gate 9t/9b at `4.09 m` directly above `1.39 m`) by carrying a disarmed drone on foot (`./walk-course`) while logging 200 Hz raw IMU and 30 Hz gate sightings. Integrating our own gyro/accel attitude (bypassing disarmed Betaflight's 10× DCM horizon gain), adding corner ZUPTs, down-weighting temporally correlated sightings, and enforcing a co-axial stack constraint on Gate 9t/9b recovered all 11 landmarks to **2.4 cm fitted RMS**.
+- **33 ms onboard perception (`ml_gsc` & `v3`).** The IMX477 streams `960×540` at 30 Hz with exposure pinned to `2.0 ms` and a measured `-22.0 ms` camera-to-IMU timestamp offset. An **FP16 TensorRT CUDA-Graph corner network** (`sim90_exposure_wide`, L0-rewritten top-64 with CPU DCC decode) detects all 8 gate vertices in **`3.8 ms`** (`11.0 ms` capture-to-PnP fast path, `0.92 px` median reprojection error). Because standard PnP drops out under `3 m` as gates crop out of frame, a parallel **INT8 QAT Amodal Gate-Segment Classifier (`gsc_e2l_640x384`, `g04`)** recovers near-field bearing and pose right through pass-through—keeping combined vision latency at **`28.9 ms` median**. A zero-GPU classical C++ detector (`v3`) ships alongside `ml_gsc` for CPU-only simulation and testing.
+- **200 Hz IMU + OOSM 15-state ESKF (`native/eskf/`).** Propagates `[p, v, q, a_b, ω_b]` at `200+ Hz` (`0.5 ms` MSP UART RTT) in world NED / body FRD using per-airframe six-side accelerometer scale and Allan-variance gyro bias priors. Delayed vision updates enter a `220 ms` out-of-sequence-measurement (OOSM) ring buffer: the filter rewinds to the true exposure timestamp, runs Mahalanobis-gated map association and Joseph-form update, and replays buffered IMU packets forward. On live flight `0100_auto`, the ESKF accepted **`2,868` fixes (`93.8%`)** and held `0.18 m` estimated 3D σ (`0.22 m` live 3D track RMS).
+- **Minimum-snap trajectories & `SE(3)`/`SO(3)` rate control (`native/control/`, `tools/traj/`).** Camera-tilt-aware heading planning (`make_tilt_tables.py`) keeps upcoming gates inside the `25°`-tilted FOV while a critically-damped geometric controller drives Betaflight `RATE` mode over MSP override.
 
-- **Gate perception.** A real-time detector turns each camera frame into gate measurements, with an explicit confidence attached to every measurement so the estimator knows how far to trust it. It runs under a fixed per-frame compute budget, so a busy frame can never starve the control loop.
-- **State estimation.** An error-state Kalman filter fuses the raw IMU with the camera's gate measurements to recover attitude, velocity and position from scratch. Measurement noise is calibrated from data rather than hand-tuned, and every correction is statistically gated. Position held to **~0.8 m RMS** against ground truth over a 253 m lap.
-- **Guidance and control.** A geometric tracking controller flies a smooth reference through the gate openings, with a speed governor that trades lap time against cornering and descent limits. Successive tuning took the lap from a conservative 22 s to the 17.56 s record.
-- **Verification.** Flight accuracy is scored only against an independent ground-truth observer, never the estimator's own state. Two test suites plus roughly 60 standalone tests check the filter's Jacobians numerically, its covariance health and its statistical consistency; a batch A/B harness ran tuning campaigns as a version-controlled experiment corpus alongside the code.
+<Gallery columns={2} label="Live onboard perception at Arsenal-1">
+  <Video loop src="/images/ai-grand-prix/loop_gate2_3_corner_lockon.mp4" caption="Live onboard FP16 corner lock-on through the Gate 2 → Gate 3 sprint on Gimli (0100_auto)." />
+  <Video loop src="/images/ai-grand-prix/loop_gate9_halfloop_detector.mp4" caption="Main-net corners + INT8 Amodal GSC holding lock across the 4.98 m stacked Gate 9t → 9b vertical half-loop." />
+</Gallery>
+
+<Details summary="Walked Gate SLAM, Sulimo repo map & running locally" hint="no drone or GPU needed · docs & BibTeX">
+
+<Figure
+  src="/images/ai-grand-prix/slam_course_mapping_still.png"
+  alt="Four-panel walked monocular SLAM solver validating 11 gates in Gazebo"
+  caption="Offline Gate SLAM validation in Gazebo (6 cm plan RMS across 11 gates from start pose alone, no fit); on the real Arsenal-1 walk (pq1_walked_frodo_0212), two sparse Gauss-Newton passes with 2.5σ Huber loss fitted all 11 openings to 2.4 cm RMS."
+/>
+
+Sulimo runs out of the box on a laptop (Ubuntu 22.04 / WSL2) with **no physical drone and no NVIDIA GPU** using the classical `v3` detector, or with full TensorRT `ml_gsc` on GPU:
+
+```bash
+# CPU-only full 2-lap autonomous race in Gazebo Harmonic + Betaflight 4.4.3 Lockstep SITL
+python3 tools/scenario.py scenarios/setup_sim_cpu.yaml
+python3 tools/scenario.py sim/scenarios/course_gazebo_v3_cpu.yaml
+
+# Offline unit tests & synthetic Gate SLAM (~5 min, no Gazebo/GPU)
+bash tools/fetch_models.sh && python3 tools/check_fast.py
+python3 tools/scenario.py scenarios/unit_tests.yaml
+python3 tools/scenario.py scenarios/slam_demo.yaml
+```
+
+| Path in `AIofSauron/sulimo` | Role |
+|---|---|
+| `ros2_ws/` | ROS 2 Humble packages (`aigp_msgs`, `aigp_core`, `aigp_nodes`) running localhost Fast DDS shared memory |
+| `native/` | C++17 flight libraries (`eskf`, `control`, `detector*`, `gate_net`, `gsc`, `fc_link`, `sequencer`, `logging`, `sim`) + vendored Eigen 3.4.0 & pybind11 |
+| `courses/` | SHA-256-verified course maps, spline knots, and tilt-aware SE(3) heading tables |
+| `calibration/` & `onboard/` | Sanitized calibration records and reference Betaflight configs for all 6 competition airframes (`gollum`, `gimli`, `legolas`, `gandalf`, `frodo`, `bilbo`) |
+| `sim/` & `scenarios/` | Gazebo Harmonic worlds, Betaflight 4.4.3 Lockstep SITL scenarios, and automated flight scorers |
+| `tools/` | Gate SLAM (`tools/slam/`), trajectory planner (`tools/traj/`), `check_fast.py`, `gen_docs.py`, and log analyzers |
+| `docs/` | Hosted MkDocs Material site ([aiofsauron.github.io/sulimo](https://aiofsauron.github.io/sulimo/)) with 7 tutorials (first sim race → custom 5"/7"/10" drones, custom tracks, real hardware calibration) |
+
+```bibtex
+@software{sulimo2026,
+  author  = {Corbin, Johnathan (Jack) and Epstein, Brian and Gross, Alex and Shah, Neel and Wise, Sidney},
+  title   = {{Sulimo: Open-Source Autonomous Drone Racing Stack}},
+  version = {1.0.0},
+  year    = {2026},
+  month   = dec,
+  url     = {https://github.com/AIofSauron/sulimo}
+}
+```
 
 </Details>
 
-## Phase Two — The Physical Qualifier
+## First-Principles Lockstep SITL, 500 Hz System ID & 1 ms Sim-to-Real Parity
 
-The same stack has been brought up on real racing quadrotors, one subsystem at a time, with a safety pilot holding the arm and override switches throughout.
+Nominal spec-sheet quadcopter models fail on real racing courses: voltage sag cuts thrust on Lap 2, and Betaflight's own firmware loops sit inside the plant. We closed that gap in two stages:
 
-<Video src="/images/ai-grand-prix/onboard_gate_detection.mp4" caption="The gate detector running on onboard video from the qualifier venue." />
+1. **First-principles lockstep Gazebo Harmonic + compiled Betaflight 4.4.3 SITL (`native/sim/`, `tools/betaflight/`).** Built a modular C++17 dynamics core (`rigid_body`, `rotor`, `motor`, `battery`, `aero`, `contact`) verified against RotorPy tumbling trajectories to **`0.12 mm` and `0.0014°`**, paired with mutation tests (`mutate_plant.sh`) that catch plausible sign/frame bugs. The plant executes **compiled Betaflight 4.4.3 firmware in lockstep at 8 kHz / 4 kHz** with DShot + bidirectional RPM telemetry, RPM filter, dynamic idle/notch, and `1×`/`3×` rotor-harmonic IMU vibration through the chip's 258 Hz anti-alias filter—running at **`12×` real time** with bit-identical repeatability and reproducing end-to-end dead time (`87 / 85 ms` vs. measured `83 / 80 ms`) with no synthetic delay fudge term.
+2. **500 Hz Blackbox System ID on the venue airframe (`frodo` 0249 & 0250).** Before pushing below 20-second laps at Arsenal-1, I designed and flew a 5-minute manual 500 Hz Betaflight Blackbox campaign (**342,248 frames**, zero bad bytes, `0.34–0.51 ms` gyro alignment RMS). Fitting `gimli_plant.yaml` surfaced two effects that transformed Finals performance:
 
-Where it stands, as of late September 2026:
+- **2-RC battery IR sag (`R0 = 52.8 mΩ`, `R1 = 27.9 mΩ`, `τ1 = 4.0 s`).** Even on a conservative 15 s lap (`37.2 A` peak), pack voltage sagged `-2.46 V` (`25.0 → 22.54 V`); at `60–100 A` sprint loads, sag plus axial inflow cuts **27–42.5% of static thrust**, placing a sustained ceiling near `2.6–2.8 g` on venue packs. Continuous voltage-scaled hover feedforward (`duty ~ 1/V`) and `50 ms` state prediction + `30 ms` thrust/yaw lead compensated the measured `58–80 ms` end-to-end actuation latency.
+- **The Betaflight `AIRMODE OFF` breakthrough.** With the real plant in lockstep SITL, we reproduced unexpected climbs and tumbles over low-throttle apex crests (`<0.60 g`). Betaflight's default `AIRMODE ON` boosts opposing motors at idle throttle to maintain freestyle stick authority, injecting **`+0.55 to +0.75 g` of involuntary upward lift** against an autonomous ballistic arc (and triggering a `96 A` post-kill runaway in Blackbox `0249/0250`). Disabling Airmode and tuning Profile 2 yaw took lockstep A/B runs from crashing at Gate 3/Gate 7 to **25/25 gates, zero strikes**.
 
-- **Fully autonomous hover, three flights for three.** Take off, hold a commanded height for 30 s and land, with the pilot touching nothing but the arm and override switches. Horizontal hold **0.15–0.19 m RMS** by the onboard estimate, with roughly **1,600 gate measurements fused per flight**.
-- **Real-time onboard.** The vision and estimation path was ported to C++ and verified bit-identical against the Python reference on logged flights. The detector runs at **15 ms/frame median** on the drone's embedded GPU module, against 99 ms in Python, delivering **24–34 accepted gate fixes per second** in flight.
-- **Course laps.** Autonomous gate passages are confirmed on video, and the longest autonomous flight to date entered both laps of the course, logging **17 gates and 195.6 m of path in 137.5 s** before the pilot took over. The full course has not yet been completed autonomously.
+The resulting digital twin matched live arena flight down to individual frames: on `race15_25`, **Gimli `0100_auto` finished two full laps in `30.450 s` (`15.20 s` + `15.25 s`, `12.5 m/s` finish)** against **`30.451 s` in lockstep SITL**—a **`1 ms` delta** across 30 seconds of closed-loop flight. That fidelity let us validate faster trajectories offline and push the official Finals race down to **`23.92 s` (`11.90 s/lap`)**.
 
-<Details summary="What changes on hardware" hint="none of the simulator's guarantees survive">
+<Figure
+  src="/images/ai-grand-prix/airmode_and_sag_story.png"
+  alt="500 Hz Blackbox battery sag trace, thrust demand envelope, and Betaflight AIRMODE OFF vs ON lockstep A/B proof"
+  caption="500 Hz Blackbox forensics (342,248 frames) and lockstep Gazebo + Betaflight 4.4.3 A/B proof: real battery IR sag defines the thrust ceiling, and disabling AIRMODE removes involuntary lift over unloading crests."
+  number={3}
+/>
 
-The simulator handed over clean, timestamped IMU samples, an ideal pinhole camera and a race-status feed naming the active gate. The real drone gives none of that: an IMU streamed from a commercial flight controller with no sensor timestamps, a rolling-shutter camera behind a real lens, no feed saying which gate is next, a course map converted from the organiser's drawing rather than an as-built survey, and the flight controller's own loops sitting between the control law and the motors. Control also has to pass from a human pilot's sticks to the autonomy in flight, and back on demand.
+<Details summary="Measured plant parameters, Betaflight CLI & live 0100_auto scorecard" hint="gimli_plant.yaml, CLI diff, 4-panel telemetry">
+
+| Parameter | Measured Value (`gimli_plant.yaml`) | Flight & SITL Effect |
+|---|---|---|
+| Mass & Rotor Inertia | `1.870 kg`, 8" props (`0.181 m` arm), `J_rotor = 2.35e-5 kg·m²` | Predicts `u_hover = 0.218 @ 23.2 V` (live `0.217–0.219`) |
+| Drag & Thrust Curve | Linear `[0.18, 0.20, 0.39] /s`, `k_q = 0.0085 /m`, `motor_exp = 1.55` | `<0.04 g` error to `2.3 g`, `<0.09 g` to `2.75 g` |
+| 2-RC Battery Sag | `R0 = 52.8 mΩ`, `R1 = 27.9 mΩ`, `τ1 = 4.0 s` | `-0.93` to `-2.45 g` thrust loss at `60–100 A` |
+| End-to-End Latency | Roll/Pitch `58–60 ms`; Thrust `78–80 ms` | Matched by `50 ms` state predict + `30 ms` thrust/yaw lead |
+
+```text
+feature -AIRMODE
+set runaway_takeoff_prevention = OFF
+profile 2
+set pid_at_min_throttle = OFF
+set p_yaw = 50
+set f_yaw = 100
+set pidsum_limit_yaw = 250
+set iterm_relax = RPY
+save
+```
+
+<Figure
+  src="/images/ai-grand-prix/real_vs_planned_tracking_0100.png"
+  alt="Four-panel real flight telemetry scorecard for Gimli 0100_auto"
+  caption="Live Gimli 0100_auto telemetry: 0.22 m 3D track RMS (0.19 m median), 0.05 s Lap 1 vs Lap 2 repeatability, 4.98 m / 4.97 m Gate 9t/9b apexes, and 2,868 accepted vision fixes (1,029 from Amodal GSC)."
+/>
 
 </Details>
 
-<Details summary="Bring-up discipline" hint="why the order matters">
+## Inverted Gate 6 Split-S & Finding the Physical Wall
 
-Nothing gets built on an unverified subsystem. Compute and the flight-controller link first; then camera calibration; then logged manual flights; then state estimation from the IMU alone, tuned on those logs; then the handover from pilot to autonomy; then vision on top of the IMU-only estimator; and only then guidance and control, flown as slowly as the law allows.
+Gate 6 sits inside a tight reversal out of Gates 4–5. Staying upright forces a wide `127.4 m` horizontal sweep whose lateral acceleration exceeds the airframe's thrust ceiling below 10 s/lap (`3.89 g` on `race10_25`). Pitching over Gate 6 to a `4.3 m` crest and **rolling inverted past `90°`** aims collective thrust *downward* with gravity—shaving **`6.6 m/lap`** (`120.8 m`) and cutting peak thrust demand by **`0.75 g`** (`3.14 g` on `hybrid10_25`).
 
-Two reasons for that order. **Isolation** — when the integrated system misbehaves, a verified subsystem can be ruled out instead of suspected. **Baselines** — each step leaves a measured number the next one is judged against. Three airframes each carry their own version-controlled calibration set, and every flight writes a self-describing onboard log that replays offline, so estimator tuning costs no flight time.
+Early Split-S tests exposed an antipodal thrust-fold bug in `within_ref_cone` over unloading crests (`F_raw · b3_ref < 0`), which folded downward recovery commands upward and spiked body rates past `450 °/s`. Separating thrust direction (clamped with a `0.55 g` direction floor) from collective magnitude (exact minimum-norm Lee projection) halved crest rate spikes and cleared live inverted flight: **Gandalf `0005_auto`** flew **`15.13 s / 15.20 s` laps pulling `94.2°` live inverted** over Gate 6 while holding `7.6 px` estimator–detector agreement across `1,264` GSC fixes. In lockstep SITL, `hybrid10_25` reached **`9.85 s/lap` (`119.1°` inverted, `19.7 m/s`, `25/25` gates)**. Pushing past that boundary with an 8-second hail-mary pass on the live track hit the *a*<sub>c</sub> = *v*² / *R* actuator-saturation wall—carrying wide and punching straight through the gate's foam side panel.
+
+<Figure
+  src="/images/ai-grand-prix/strobe_gate6_splits_hybrid10_closeup.png"
+  alt="Multi-exposure strobe composite of the 119.1-degree inverted Gate 6 Split-S"
+  caption="Gate 6 inverted Split-S (hybrid10_25, 115 ms strobe intervals): climbing over the banner, rolling 119.1° inverted at 4.27 m, and diving through the 1.5 m opening at 9.85 s/lap pace."
+  number={4}
+/>
+
+<Video loop src="/images/ai-grand-prix/loop_gate6_splits_hybrid10.mp4" caption="Lockstep SITL hybrid10_25 (9.85 s/lap) rolling 119.1° inverted through Gate 6 at 19.7 m/s." />
+
+<Video loop src="/images/ai-grand-prix/loop_gate_crash_panel_launch.mp4" caption="Live 8-second hail-mary pass probing the v²/R actuator-saturation wall inside Arsenal-1." />
+
+<Details summary="Live 94.2° FPV lock, within_ref_cone fix & speed-envelope table" hint="Gandalf 0005 capture, C++ projection, 15 s → 8 s limits">
+
+<Figure
+  src="/images/ai-grand-prix/hybrid15_real_splits_still.png"
+  alt="Live onboard FPV frame from Gandalf 0005_auto at 94.2 degrees inverted over Gate 6"
+  caption="Live onboard frame from Gandalf 0005_auto pulling 94.2° inverted over Gate 6: INT8 Amodal GSC (orange ring) and main-net corners hold lock at σ_p = 0.19 m."
+/>
+
+```cpp
+// native/control/traj/se3_tracker.cpp — separate direction clamp from collective magnitude
+V3 within_ref_cone(V3 F, const V3& b3_ref, double c_min, double dev_max) {
+  const double f_ax_raw = F.dot(b3_ref);
+  const V3 f_perp = F - f_ax_raw * b3_ref;
+  const double fp = f_perp.norm();
+  const double f_ax = std::max(f_ax_raw, c_min);
+  if (dev_max <= 0.0) return f_ax * b3_ref;
+  if (dev_max < 0.5 * M_PI - 1e-4) {
+    const double fp_max = f_ax * std::tan(dev_max);
+    if (fp > fp_max && fp > 1e-9) return f_ax * b3_ref + f_perp * (fp_max / fp);
+  }
+  return f_ax * b3_ref + f_perp;
+}
+o.c_cmd = std::max(Ft_raw.dot(R.col(2)), g.c_min_inv);
+```
+
+| Trajectory | Lap Time | Peak Envelope | Outcome / Limiting Boundary |
+|---|---:|---|---|
+| `race15_25` (Live) | `15.20 s` | `12.9 m/s` · `56.0°` · `1.71 g` | `25/25` live (`+0.34 m` clearance, `1 ms` SITL match) |
+| `hybrid15_25` (Live) | `15.13 s` | `12.9 m/s` · `94.2°` · `1.75 g` | Live inverted Gate 6 Split-S on Gandalf `0005_auto` |
+| Official Finals Race (`gandalf`) | **`11.90 s`** | — | **`23.92 s` official 2-lap race · 5th place overall** |
+| `hybrid10_25` (SITL) | `9.85 s` | `19.7 m/s` · `119.1°` · `3.14 g` | `25/25` in SITL with low-IR 120C pack + `50/40 Hz` RC |
+| `hybrid8_25` (Wall) | `7.79 s` | `24.5 m/s` · `129.3°` · `4.70 g` | Exceeds `max_throttle = 0.80` & `1.87 kg` T/W envelope |
 
 </Details>
+
+## How the Stack Evolved Across All Four Rounds
+
+Sulimo did not start as a ROS 2 TensorRT racer—it evolved across five repositories from May to December 2026 as each competition round removed another crutch.
+
+| Round | Result | Key Technical Milestone |
+|---|---|---|
+| **Virtual Qualifier 1** *(May–Jun 2026)* | Advanced | Telemetry-enabled sim race: SE(3) control, manual data collection, gain tuning (`~15 s` laps). |
+| **Virtual Qualifier 2** *(Jul–Aug 2026)* | **7th of 3,000+** (`17.56 s`) | Pure vision + IMU (GPS, pose, and gate coords stripped): red-dominance detector + IPPE PnP, 15-state Solà ESKF with rewind, camera gate survey (`~0.8 m` RMS over 253 m). |
+| **Physical Qualifier 1** *(Sep 2026, Costa Mesa)* | **4th of 15** (16 gates) | First real Neros quads (`Bilbo`, `Frodo`, `Gollum`): C++ ESKF/detector (`15 ms/frame`), per-drone calibration, binary onboard logging & replay, Gollum run `0185` (`195.6 m` across both laps). |
+| **Championship Finals** *(Oct–Dec 2026, Arsenal-1)* | **5th overall** (`23.92 s`) | Full rewrite into **Sulimo**: ROS 2 C++ graph, lockstep Gazebo + Betaflight SITL, FP16 corner net + INT8 Amodal GSC, walked SLAM, 500 Hz Blackbox SysID, live `94.2°` Split-S, and `11.90 s/lap` official Finals pace. |
+
+<Details summary="Virtual Qualifiers 1 & 2 — classical vision, ESKF & simulator footage" hint="17.56 s vision-only run · 7th of 3,000+">
+
+In VQ2, the simulator disabled GPS, attitude, position, and gate coordinates (`ATTITUDE`, `LOCAL_POSITION_NED`, and `ODOMETRY` all nulled). Everything the drone knew came from an ~80 Hz raw IMU and a 640×360 camera:
+
+- **Brightness-invariant classical detection.** Pulsing gate rings made HSV thresholds unstable; we segmented on red dominance (`R − max(G,B) ≥ 30`), rejected solid red banners structurally, and cascaded `SOLVEPNP_IPPE_SQUARE` down to bearing-only centroids. Range variance followed an explicit pixel-floor law (`σ_range/range = σ_px / (edge_px − 16.3 px)`) so far gates resected heading without corrupting along-track depth.
+- **15-state Solà ESKF with exact Jacobians.** Fused landmark position, gate-plane normals, Faessler rotor-drag velocity pseudo-measurements, and Joseph-form two-tier χ² gating, with a 1.2 s state ring buffer rewinding to frame capture time. Held **~0.8 m RMS** against an independent ground-truth observer across 253 m.
+- **Camera gate survey.** Built an offline orbit/offset-lap survey tool (`tools/survey`) to recover the 17-gate map without ground-truth coordinates. First clean 17/17 run on 22 July 2026; tuned down to **17.56 s** (7th of 3,000+).
+
+<Video src="/images/ai-grand-prix/21_second_run.mp4" caption="Virtual Qualifier 2: full 17-gate vision-only autonomous lap (conservative 21 s run; final counted record 17.56 s)." />
+
+<Video src="/images/ai-grand-prix/AI_of_Sauron_Q1_720p.mp4" caption="Virtual Qualifier 1: early telemetry-enabled simulator run establishing the SE(3) tracking controller." />
+
+</Details>
+
+<Details summary="Physical Qualifier 1 (Costa Mesa) & Finals backup stack" hint="4th of 15 · Gollum 0185 · frodo-ml backup">
+
+Moving onto real Neros quadrotors (`Bilbo`, `Frodo`, `Gollum`) broke every simulator guarantee: un-timestamped MSP IMU packets over 460.8 kbps serial, rolling-shutter distortion, no active-gate counter, an un-surveyed PDF course prior, and Betaflight's rate loops sitting inside the plant.
+
+- **Bring-up order & onboard C++.** We brought up link/compute, ChArUco camera calibration, IMU-only replay on manual flights, RC-to-autonomy handover, vision fusion, and finally slow course tracking. Porting the detector and ESKF to C++ cut detection from `99 ms` (Python) to **`15 ms/frame` median** (`27 ms` capture-to-fix, `24–34` accepted fixes/s).
+- **Result & archive.** Three-for-three 30 s autonomous hovers (`0.15–0.19 m` RMS), followed by **Gollum run 0185** on 22 September 2026: **16 gates across both laps (`195.6 m`)**, placing **4th of 15** and qualifying for Arsenal-1. The complete PQ1 tree and flight ledger were documented in a self-contained MkDocs archive.
+- **Finals Days 1–2 backup (`frodo-ml`).** At Arsenal-1, while the new ROS 2 stack completed its first venue flights, I also maintained and upgraded the proven PQ1 stack on Frodo—wiring in the ML detector, yaw planning, and the walked venue map (`pq1_walked_frodo_0212`) as a flyable insurance policy until the ROS 2 graph proved itself on the arena floor.
+
+<Video src="/images/ai-grand-prix/onboard_gate_detection.mp4" caption="Physical Qualifier 1: C++ gate detector running on onboard video at the Costa Mesa venue (15 ms/frame median)." />
+
+</Details>
+
+## My Role & Team
+
+Every subsystem in a five-person hardware sprint is touched by multiple hands, and Sulimo was built collectively by **Team AI of Sauron**: [Brian Epstein](https://www.linkedin.com/in/br-epstein/), [Johnathan (Jack) Corbin](https://www.linkedin.com/in/johnathan-corbin-058077147/), [Neel Shah](https://www.linkedin.com/in/neelshah8/), [Alex Gross](https://www.linkedin.com/in/alexander-gross-8237a6185/), and [Sidney Wise](https://www.linkedin.com/in/sidney-wise-0a939099/). Across the season, my primary engineering ownership centered on:
+
+- **Virtual Qualifiers & PQ1 flight software and field bring-up:** Control/estimator integration and camera gate-survey tooling (`tools/survey`) in VQ2; hardware bring-up, C++ estimator/detector integration, per-drone calibration and layered configuration (`autonomy.yaml`), onboard binary logging/replay, and field flight testing across `Bilbo`, `Frodo`, and `Gollum` in PQ1 (4th place, Gollum 0185), plus the PQ1 MkDocs technical archive.
+- **ROS 2 migration & lockstep Gazebo + Betaflight 4.4.3 SITL:** Architected and built the `rclcpp` ROS 2 Humble node port (`R0–R4`: `aigp_msgs`, per-subsystem nodes, unified launch bundles, `rosbag2` logging) and the first-principles quadcopter dynamics core (`native/sim/`) running compiled Betaflight 4.4.3 firmware in lockstep at 8 kHz / 4 kHz with DShot RPM telemetry, 2-RC battery sag, and log-fitted per-axis IMU vibration.
+- **Finals risk mitigation, 500 Hz Blackbox System ID & fleet bring-up:** Upgraded and maintained the proven PQ1 stack (`frodo-ml`) with ML perception and the walked venue map as a flyable Finals backup on Days 1–2; designed and flew the 500 Hz Blackbox System ID flights (`frodo` 0249/0250, 342,248 frames) extracting `gimli_plant.yaml` behind the `1 ms` sim-to-real match and `AIRMODE OFF` discovery; and brought up `Frodo` and `Gandalf` (which flew both the live `94.2°` Split-S and the official `23.92 s` 5th-place Finals race).
+- **Open-source release & documentation architecture:** Hardened repository metadata and CI on `AIofSauron/sulimo`, structured the hosted documentation site into a 3-pane ROS 2 / PX4 layout, standardized the tutorial templates, and authored architecture overviews and custom airframe bring-up guides.
+
+Open-source flight stack & documentation: **[github.com/AIofSauron/sulimo](https://github.com/AIofSauron/sulimo)** · **[aiofsauron.github.io/sulimo](https://aiofsauron.github.io/sulimo/)** *(v1.0.0 · PolyForm Noncommercial 1.0.0)*. Thanks to **Anduril Industries**, **Drone Champions League**, **Neros Technologies**, and **JobsOhio** for running a fixed-hardware competition where software autonomy was the entire race.

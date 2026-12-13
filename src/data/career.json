@@ -8,6 +8,16 @@
   },
   "entries": [
     {
+      "title": "Autonomy & Controls Engineer — Team AI of Sauron (AI Grand Prix)",
+      "org": "Anduril AI Grand Prix · Season 1 Championship",
+      "start": "2026-05",
+      "end": "2026-12",
+      "dateRange": "May – Dec 2026",
+      "category": "research",
+      "description": "Co-built Sulimo, an open-source onboard vision + IMU drone racing stack (ROS 2 Humble C++, TensorRT, 15-state ESKF, SE(3)/SO(3) rate control, and lockstep Gazebo + Betaflight SITL). Placed 7th of 3,000+ in virtual qualifiers, 4th in the Costa Mesa physical qualifier, and 5th overall at the Arsenal-1 Championship Finals (23.92 s official two-lap race).",
+      "projectLink": "/projects/ai-grand-prix"
+    },
+    {
       "title": "Graduate Researcher — Hypersonic Vehicles",
       "org": "Georgia Tech, UCAH",
       "start": "2025-08",
